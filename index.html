@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>K-Pop Demon Hunter — Rhyming Quiz</title>
+    <style>
+      :root {
+        --bg: #1b0b1f;
+        --card: #2a1530;
+        --accent: #8b5cf6;
+        --muted: #c9b8e6;
+      }
+      * {
+        box-sizing: border-box;
+        font-family: Inter, system-ui, Arial, Helvetica, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #100217 0%, #2b0b2f 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 920px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+      .logo {
+        width: 72px;
+        height: 72px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--accent), #5eead4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #16071a;
+        font-size: 20px;
+        box-shadow: 0 8px 30px rgba(139, 92, 246, 0.18);
+      }
+      h1 {
+        font-size: 20px;
+        margin: 0;
+      }
+      p.lead {
+        margin: 4px 0 0;
+        color: var(--muted);
+      }
+
+      .card {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.02),
+          rgba(255, 255, 255, 0.01)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 18px;
+        border-radius: 12px;
+        box-shadow: 0 6px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .game {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 18px;
+      }
+      .question-area {
+        padding: 12px;
+      }
+      .question-box {
+        background: rgba(0, 0, 0, 0.18);
+        padding: 18px;
+        border-radius: 12px;
+      }
+
+      .prompt {
+        font-size: 22px;
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .emoji {
+        font-size: 34px;
+      }
+      .hint {
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+      input[type="text"] {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        background: transparent;
+        color: #fff;
+        font-size: 16px;
+      }
+      button.btn {
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 0;
+        background: linear-gradient(90deg, var(--accent), #6ee7b7);
+        color: #120216;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .sidebar {
+        padding: 12px;
+      }
+      .score {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+        margin-bottom: 12px;
+      }
+
+      .list {
+        max-height: 250px;
+        overflow: auto;
+        margin-bottom: 12px;
+      }
+      .list-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.12);
+        margin-bottom: 8px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .add-form {
+        margin-top: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.02);
+      }
+      textarea {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: #fff;
+      }
+
+      footer {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 880px) {
+        .game {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          order: 2;
+        }
+      }
+      /* --- Music tag styling --- */
+      .music-bar {
+        width: 100%;
+        margin: 4px 0 14px 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .music-bar label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="logo">KPDH</div>
+        <div>
+          <h1>K-Pop Demon Hunter — Rhyming Quiz</h1>
+          <p class="lead">
+            Type an answer that matches the rhyme hint. Add your own K‑Pop Demon
+            Hunter questions with emojis!
+          </p>
+          <!-- MUSIC BAR -->
+          <div class="music-bar">
+            <label for="bgmusic">BGM:</label>
+            <audio
+              id="bgmusic"
+              src="Huntrix - How It’s Done.mp3"
+              controls
+              preload="auto"
+              style="vertical-align: middle; height: 27px"
+            ></audio>
+            <audio
+              id="bgmusic"
+              src="Saja Boys - Soda Pop (Lyrics) KPop Demon Hunters.mp3"
+              controls
+              preload="auto"
+              style="vertical-align: middle; height: 27px"
+            ></audio>
+            <audio
+              id="bgmusic"
+              src="TWICE-TAKEDOWN-JEONGYEON-JIHYO-CHAEYOUNG-from-the-Netflix-film-KPop-Demon-Hunters.mp3"
+              controls
+              preload="auto"
+              style="vertical-align: middle; height: 27px"
+            ></audio>
+            <audio
+              id="bgmusic"
+              src="Gabriela by Katseye.mp3"
+              controls
+              preload="auto"
+              style="vertical-align: middle; height: 27px"
+            ></audio>
+            <span class="small">Lo-fi K-Pop vibe</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="card game">
+        <section class="question-area">
+          <div class="question-box">
+            <div class="prompt">
+              <span class="emoji" id="qEmoji">🐝</span
+              ><span id="qText">What can beat a bee?</span>
+            </div>
+            <div class="hint small">Hint: it rhymes with "hat"</div>
+
+            <div style="height: 12px"></div>
+
+            <div class="input-row">
+              <input
+                id="answerInput"
+                placeholder="Type your answer and press Enter"
+                autocomplete="off"
+              />
+              <button class="btn" id="submitBtn">Check</button>
+            </div>
+
+            <div style="height: 12px"></div>
+            <div id="feedback" class="small muted">
+              Try to match the rhyme. Answers are flexible (type
+              plural/singular).
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; display: flex; gap: 8px">
+            <button class="btn" id="nextBtn">Next Question</button>
+            <button class="btn" id="showAnsBtn">Show Answer</button>
+            <button class="btn" id="resetBtn">Reset Score</button>
+          </div>
+
+          <div style="margin-top: 12px; color: var(--muted); font-size: 13px">
+            Tip: add your own questions on the right panel. Use commas to enter
+            multiple acceptable answers.
+          </div>
+        </section>
+
+        <aside class="sidebar">
+          <div class="score">
+            <div>
+              <div class="muted">Score</div>
+              <div id="scoreVal" style="font-weight: 800; font-size: 20px">
+                0
+              </div>
+            </div>
+            <div class="muted">Streak: <span id="streakVal">0</span></div>
+          </div>
+
+          <div class="card" style="padding: 10px; margin-bottom: 12px">
+            <strong>Question list</strong>
+            <div class="list" id="questionList"></div>
+          </div>
+
+          <div class="add-form">
+            <strong>Add / Edit Question</strong>
+            <div style="height: 8px"></div>
+            <input
+              id="addEmoji"
+              placeholder="Emoji (e.g. 👹)"
+              style="
+                width: 100%;
+                padding: 8px;
+                border-radius: 8px;
+                margin-bottom: 8px;
+              "
+            />
+            <input
+              id="addPrompt"
+              placeholder="Prompt text (e.g. What can beat Rumi?)"
+              style="
+                width: 100%;
+                padding: 8px;
+                border-radius: 8px;
+                margin-bottom: 8px;
+              "
+            />
+            <input
+              id="addRhyme"
+              placeholder="Rhyme hint (e.g. rhymes with 'hat')"
+              style="
+                width: 100%;
+                padding: 8px;
+                border-radius: 8px;
+                margin-bottom: 8px;
+              "
+            />
+            <textarea
+              id="addAnswers"
+              placeholder="Acceptable answers, comma-separated (e.g. bat)"
+            ></textarea>
+            <div style="height: 8px"></div>
+            <div class="controls">
+              <button class="btn" id="addQBtn">Add Question</button>
+              <button class="btn" id="clearQBtn">
+                Clear All Sample Questions
+              </button>
+            </div>
+          </div>
+
+          <footer>
+            Made for K‑Pop Demon Hunter vibes ✨ — edit questions freely.
+          </footer>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      // Sample questions. Each has: emoji, text, hint, answers (lowercase)
+      let questions = [
+        {
+          emoji: "🐝",
+          text: "What can beat a bee?",
+          hint: 'things that kill bees are?"',
+          answers: ["kill the bee", "spray the bee", "soapy water"],
+        },
+        {
+          emoji: "👹",
+          text: "What can beat Rumi?",
+          hint: 'rhymes with "sword" (try words like "sword")',
+          answers: ["demon patterns", "sword", "words"],
+        },
+        {
+          emoji: "🔥",
+          text: "What bans a shadow demon?",
+          hint: 'rhymes with "light"',
+          answers: ["light", "sunlight", "daylight", "sun", "day"],
+        },
+        {
+          emoji: "🎤",
+          text: "What helps a hunter sing away a curse?",
+          hint: 'rhymes with "song"',
+          answers: ["being strong", "friendship", "believing"],
+        },
+        {
+          emoji: "🕯️",
+          text: "What weakens a night demon?",
+          hint: 'rhymes with "fire"',
+          answers: ["light", "candle", "lamp", "fire", "light demon hunters"],
+        },
+        {
+          emoji: "👿",
+          text: "Who is Gwi-ma?",
+          hint: 'rhymes with "demon" and "king"',
+          answers: [
+            "demon king",
+            "saja boys leader",
+            "rumi's father",
+            "fire",
+            "ruthless king of demons",
+          ],
+        },
+        {
+          emoji: "⚜",
+          text: "Who is the demon in Huntrix?",
+          hint: 'rhymes with "light" and "beauty"',
+          answers: [
+            "zoey and mira's best friend",
+            "강루미",
+            "kang rumi",
+            "purple hair girl",
+            "rumi",
+          ],
+        },
+        {
+          emoji: "😍",
+          text: "Who did Rumi sing free with?",
+          hint: "Saja boys leader",
+          answers: [
+            "jinu the demon",
+            "friendship",
+            "jinu saja",
+            "saja boys leader",
+            "ji-nu",
+          ],
+        },
+        // ---- NEW KPDH QUIZZES BELOW ----
+        {
+          emoji: "🌑",
+          text: "What scares a moonlit demon?",
+          hint: 'rhymes with "brave"',
+          answers: [
+            "wave",
+            "the brave",
+            "a brave hunter",
+            "crave",
+            "rave",
+            "save",
+          ],
+        },
+        {
+          emoji: "🦋",
+          text: "What follows Rumi into dreams?",
+          hint: 'rhymes with "fly"',
+          answers: [
+            "butterfly",
+            "goodbye",
+            "cry",
+            "sky",
+            "sigh",
+            "the butterfly",
+          ],
+        },
+        {
+          emoji: "💜",
+          text: "What color is Rumi's power?",
+          hint: 'rhymes with "purple"',
+          answers: [
+            "purple",
+            "circle",
+            "miracle",
+            "the purple magic",
+            "powerful circle",
+          ],
+        },
+        {
+          emoji: "🔮",
+          text: "What sees the demon's fate?",
+          hint: 'rhymes with "orb"',
+          answers: ["orb", "sword", "absorbed", "the orb", "absorb"],
+        },
+        {
+          emoji: "💧",
+          text: "What can a demon hunter cry?",
+          hint: 'rhymes with "tear"',
+          answers: [
+            "tear",
+            "fear",
+            "dear",
+            "clear",
+            "the tear",
+            "hunter's tear",
+          ],
+        },
+        {
+          emoji: "👑",
+          text: "Who rules the demon side?",
+          hint: 'rhymes with "ring"',
+          answers: ["king", "the demon king", "bring", "sing"],
+        },
+        {
+          emoji: "🌸",
+          text: "What blooms where Rumi walks?",
+          hint: 'rhymes with "flower"',
+          answers: ["flower", "power", "hour", "the flower", "hunter's flower"],
+        },
+        {
+          emoji: "🌙",
+          text: "What shines over the Saja boys?",
+          hint: 'rhymes with "moon"',
+          answers: ["moon", "tune", "soon", "the moon"],
+        },
+        {
+          emoji: "🍃",
+          text: "Who whispers in the demon forest?",
+          hint: 'rhymes with "leaf"',
+          answers: ["leaf", "belief", "chief", "the leaf"],
+        },
+        {
+          emoji: "🎵",
+          text: "What is the demon hunter's weapon of choice?",
+          hint: 'rhymes with "song"',
+          answers: ["song", "strong", "gong", "the song"],
+        },
+        {
+          emoji: "👗",
+          text: "What does Rumi wear to battle?",
+          hint: 'rhymes with "dress"',
+          answers: ["dress", "less", "guess", "the dress"],
+        },
+        {
+          emoji: "⚔️",
+          text: "What does Jinu bring to every fight?",
+          hint: 'rhymes with "word"',
+          answers: ["sword", "word", "the sword", "lord"],
+        },
+        {
+          emoji: "🪞",
+          text: "Where do demons fear to look?",
+          hint: 'rhymes with "mirror"',
+          answers: ["mirror", "nearer", "clearer", "the mirror"],
+        },
+      ];
+
+      // game state
+      let idx = 0;
+      let score = 0;
+      let streak = 0;
+
+      const qEmoji = document.getElementById("qEmoji");
+      const qText = document.getElementById("qText");
+      const hintEl = document.querySelector(".hint");
+      const answerInput = document.getElementById("answerInput");
+      const submitBtn = document.getElementById("submitBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const showAnsBtn = document.getElementById("showAnsBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const scoreVal = document.getElementById("scoreVal");
+      const streakVal = document.getElementById("streakVal");
+      const feedback = document.getElementById("feedback");
+      const questionList = document.getElementById("questionList");
+
+      const addQBtn = document.getElementById("addQBtn");
+      const clearQBtn = document.getElementById("clearQBtn");
+
+      function renderQuestionList() {
+        questionList.innerHTML = "";
+        questions.forEach((q, i) => {
+          const el = document.createElement("div");
+          el.className = "list-item";
+          el.innerHTML = `<div><span style="font-size:18px">${q.emoji}</span> <strong>${q.text}</strong><div class='muted' style='font-size:12px'>${q.hint}</div></div><div style='text-align:right'><button class='btn' data-i='${i}'>Use</button></div>`;
+          questionList.appendChild(el);
+        });
+        // attach use buttons
+        document.querySelectorAll("#questionList button").forEach((b) =>
+          b.addEventListener("click", (e) => {
+            idx = Number(e.currentTarget.dataset.i);
+            showQuestion();
+          })
+        );
+      }
+
+      function showQuestion() {
+        const q = questions[idx];
+        qEmoji.textContent = q.emoji || "❓";
+        qText.textContent = q.text || "...";
+        hintEl.textContent = q.hint || "";
+        answerInput.value = "";
+        feedback.textContent = "Type your answer and press Check or Enter.";
+        answerInput.focus();
+      }
+
+      function checkAnswer() {
+        const q = questions[idx];
+        const raw = answerInput.value.trim().toLowerCase();
+        if (!raw) {
+          feedback.textContent = "Write something first 🙃";
+          return;
+        }
+        // normalize: remove punctuation
+        const norm = raw.replace(/[^a-z0-9\s]/g, "").trim();
+        const ok = q.answers.some(
+          (a) => a.toLowerCase() === norm || a.toLowerCase() === raw
+        );
+        if (ok) {
+          score += 10;
+          streak += 1;
+          feedback.textContent = "Correct! +10 points";
+        } else {
+          score = Math.max(0, score - 3);
+          streak = 0;
+          feedback.textContent = `Not quite — -3 points. Try again or press Show Answer.`;
+        }
+        updateScore();
+      }
+
+      function updateScore() {
+        scoreVal.textContent = score;
+        streakVal.textContent = streak;
+      }
+
+      function nextQuestion() {
+        idx = (idx + 1) % questions.length;
+        showQuestion();
+      }
+
+      function showAnswer() {
+        const q = questions[idx];
+        feedback.textContent = "Answers: " + q.answers.join(", ");
+      }
+
+      function resetScore() {
+        score = 0;
+        streak = 0;
+        updateScore();
+        feedback.textContent = "Score reset.";
+      }
+
+      // add question handling
+      addQBtn.addEventListener("click", () => {
+        const emoji = document.getElementById("addEmoji").value.trim() || "❓";
+        const prompt =
+          document.getElementById("addPrompt").value.trim() ||
+          "Untitled question";
+        const rhyme = document.getElementById("addRhyme").value.trim() || "";
+        const ansRaw = document.getElementById("addAnswers").value.trim();
+        if (!ansRaw) {
+          alert("Enter at least one acceptable answer (comma-separated).");
+          return;
+        }
+        const ans = ansRaw
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean);
+        questions.push({
+          emoji: emoji,
+          text: prompt,
+          hint: rhyme,
+          answers: ans,
+        });
+        renderQuestionList();
+        // clear form
+        document.getElementById("addEmoji").value = "";
+        document.getElementById("addPrompt").value = "";
+        document.getElementById("addRhyme").value = "";
+        document.getElementById("addAnswers").value = "";
+        feedback.textContent = "Question added!";
+      });
+
+      clearQBtn.addEventListener("click", () => {
+        if (!confirm("Clear all sample questions and start empty?")) return;
+        questions = [];
+        renderQuestionList();
+        idx = 0;
+        showQuestion();
+      });
+
+      // wiring
+      submitBtn.addEventListener("click", checkAnswer);
+      answerInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") checkAnswer();
+      });
+      nextBtn.addEventListener("click", nextQuestion);
+      showAnsBtn.addEventListener("click", showAnswer);
+      resetBtn.addEventListener("click", resetScore);
+
+      // initial render
+      renderQuestionList();
+      showQuestion();
+      updateScore();
+    </script>
+  </body>
+</html>
